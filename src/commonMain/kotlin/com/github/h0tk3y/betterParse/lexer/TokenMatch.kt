@@ -15,7 +15,14 @@ public data class TokenMatch(
     val row: Int,
     val column: Int
 ) : Parsed<TokenMatch>() {
-    val text: String get() = input.substring(offset, offset + length)
+    val text: String
+        get() {
+            val start = offset.coerceIn(0, input.length)
+            val end = (offset.toLong() + length.toLong())
+                .coerceIn(start.toLong(), input.length.toLong())
+                .toInt()
+            return input.subSequence(start, end).toString()
+        }
 
     override val value: TokenMatch
         get() = this

@@ -47,6 +47,17 @@ class TokenizerTest {
                             3 to 1, 3 to 2), rowCols)
     }
 
+    @Test fun tokenMatchTextHandlesOutOfBounds() {
+        val token = regexToken("a", "a")
+        val input = "abcdefgh"
+
+        val match = TokenMatch(token, 0, input, offset = 5, length = 23, row = 1, column = 6)
+        assertEquals("fgh", match.text)
+
+        val beyondInput = TokenMatch(token, 0, input, offset = 20, length = 5, row = 1, column = 1)
+        assertEquals("", beyondInput.text)
+    }
+
     @Test fun mismatchedToken() {
         val a = RegexToken("a", "a")
         val b = RegexToken("b", "b")
