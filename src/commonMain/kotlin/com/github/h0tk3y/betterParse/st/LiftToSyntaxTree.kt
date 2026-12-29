@@ -6,6 +6,7 @@ import com.github.h0tk3y.betterParse.grammar.ParserReference
 import com.github.h0tk3y.betterParse.lexer.Token
 import com.github.h0tk3y.betterParse.lexer.TokenMatch
 import com.github.h0tk3y.betterParse.lexer.TokenMatchesSequence
+import com.github.h0tk3y.betterParse.lexer.Tokenizer
 import com.github.h0tk3y.betterParse.parser.*
 import com.github.h0tk3y.betterParse.parser.ParsedValue
 
@@ -55,6 +56,7 @@ public fun <T> Grammar<T>.liftToSyntaxTreeGrammar(
         .liftToSyntaxTreeParser(liftOptions, structureParsers, transformer)
 
     override val tokens: List<Token> get() = this@liftToSyntaxTreeGrammar.tokens
+    override val tokenizer: Tokenizer get() = this@liftToSyntaxTreeGrammar.tokenizer
     override val declaredParsers: Set<Parser<Any?>> = this@liftToSyntaxTreeGrammar.declaredParsers
 }
 
@@ -71,6 +73,7 @@ private class ParserToSyntaxTreeLifter(
 
         val result = when (parser) {
             is EmptyParser -> emptyASTParser()
+            is Grammar<*> -> liftGrammarToAST(parser)
             is Token -> liftTokenToAST(parser)
             is MapCombinator<*, *> -> liftMapCombinatorToAST(parser)
             is AndCombinator -> liftAndCombinatorToAST(parser)
@@ -96,6 +99,9 @@ private class ParserToSyntaxTreeLifter(
     }
 
     private val default = DefaultTransformerReference()
+
+    private fun <T> liftGrammarToAST(grammar: Grammar<T>): Parser<SyntaxTree<T>> =
+        lift(grammar.rootParser).map { SyntaxTree(it.item, listOf(it), grammar, it.range) }
 
     private fun liftTokenToAST(token: Token): Parser<SyntaxTree<TokenMatch>> {
         return token.map { SyntaxTree(it, listOf(), token, it.offset until (it.offset + it.length)) }
